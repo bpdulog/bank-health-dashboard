@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Banking Sector Health</title>
+<meta name="description" content="A 0-100 read on the health of the US banking sector: margins, profitability, credit quality, lending standards, funding and financial stress, from FRED and ALFRED.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Banking Sector Health</span>
+  </div>
+  <div class="topbar-actions">
+    <a class="ghost-link" href="#methodology">Method</a>
+    <button id="theme-toggle" class="icon-button" type="button" aria-live="polite" title="Switch theme">
+      <span id="theme-label">Dark</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="banner">This dashboard needs JavaScript to read its data files.</p></noscript>
+  <p id="load-error" class="banner banner-error" hidden></p>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <h1 id="page-title">Is the US banking sector healthy?</h1>
+      <p class="lede">
+        One number for the balance-sheet health of US banks, built from FDIC and Federal Reserve
+        data. It reads margins and profitability, loan delinquency, lending standards, credit
+        growth, the deposit base and financial stress.
+      </p>
+      <dl class="hero-stats">
+        <div><dt>Latest data</dt><dd id="stat-through">—</dd></div>
+        <div><dt>Indicators</dt><dd id="stat-count">—</dd></div>
+        <div><dt>Snapshot</dt><dd id="stat-generated">—</dd></div>
+      </dl>
+    </div>
+
+    <figure class="gauge-card">
+      <svg id="gauge" viewBox="0 0 240 168" role="img" aria-labelledby="gauge-caption">
+        <title id="gauge-caption">Banking sector health score</title>
+      </svg>
+      <p class="gauge-legend" id="gauge-legend"></p>
+      <figcaption class="gauge-caption-text">
+        Banking sector health, 0–100 · higher is healthier
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="Key readings"></section>
+  <p id="flags" class="banner banner-flag" hidden></p>
+
+  <section class="card" aria-labelledby="history-title">
+    <div class="card-head">
+      <h2 id="history-title">How the score has moved</h2>
+      <p class="note" id="history-note">Monthly ALFRED vintages — what was known at the time.</p>
+    </div>
+    <div class="chart-wrap chart-tall"><canvas id="history-chart" aria-label="Line chart of the banking health score over time"></canvas></div>
+    <details class="table-details">
+      <summary>Show the numbers</summary>
+      <div class="table-scroll"><table id="history-table"></table></div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="scores-title">
+    <div class="card-head">
+      <h2 id="scores-title">Which parts of the sector are weakest?</h2>
+      <p class="note" id="scores-note">Each indicator scored 0–100, weakest first.</p>
+    </div>
+    <div class="chart-wrap chart-mid"><canvas id="scores-chart" aria-label="Horizontal bar chart of each indicator's 0 to 100 score"></canvas></div>
+  </section>
+
+  <section class="card" aria-labelledby="indicators-title">
+    <div class="card-head">
+      <h2 id="indicators-title">Every indicator</h2>
+      <p class="note">Score is the reading against its own thresholds; the sparkline is the raw series.</p>
+    </div>
+    <div class="indicator-grid" id="indicator-grid"></div>
+  </section>
+
+  <section class="card" id="methodology" aria-labelledby="method-title">
+    <div class="card-head">
+      <h2 id="method-title">What the score measures</h2>
+      <p class="note" id="method-note"></p>
+    </div>
+    <div class="table-scroll">
+      <table id="weights-table" class="data-table"></table>
+    </div>
+    <h3>Bands</h3>
+    <ul class="band-list" id="band-list"></ul>
+    <h3>Where the data comes from</h3>
+    <p class="prose" id="source-note"></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>
+    Built from public <a href="https://fred.stlouisfed.org" rel="noopener">FRED</a> and
+    <a href="https://alfred.stlouisfed.org" rel="noopener">ALFRED</a> series. Not investment advice.
+  </p>
+  <p id="footer-generated"></p>
+</footer>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/chartjs-plugin-annotation.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

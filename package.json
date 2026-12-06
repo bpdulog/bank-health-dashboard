@@ -1,0 +1,12 @@
+{
+  "name": "bank-health-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static US Banking Sector Health dashboard built from FRED and ALFRED series.",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python3 -m http.server 8000",
+    "refresh": "python3 scripts/fetch_fred.py && python3 scripts/fetch_alfred.py"
+  },
+  "engines": { "node": ">=18" }
+}
