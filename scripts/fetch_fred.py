@@ -78,7 +78,7 @@ def http_get(url: str, timeout: int = 45) -> str:
     # (the read times out); curl's HTTP/2 request goes through.
     curl = shutil.which("curl")
     if curl:
-        cmd = [curl, "--silent", "--show-error", "--fail", "--location",
+        cmd = [curl, "--silent", "--show-error", "--fail", "--location", "--http1.1",
                "--connect-timeout", str(min(10, timeout)),
                "--max-time", str(timeout), "--user-agent", UA, url]
         proc = subprocess.run(cmd, capture_output=True, timeout=timeout + 5)
