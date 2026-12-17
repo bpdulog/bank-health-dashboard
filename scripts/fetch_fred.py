@@ -14,8 +14,6 @@ import argparse
 import csv
 import io
 import json
-import shutil
-import subprocess
 import sys
 import time
 import urllib.request
@@ -23,7 +21,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 BASE = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
-UA = "bank-health-dashboard/1.0 (+local research dashboard)"
+HEADERS = {"Accept": "text/csv,text/plain,*/*"}
 
 # --- raw series pulled straight from FRED -------------------------------
 RAW = [
@@ -73,30 +71,14 @@ DERIVED = [
 ]
 
 
-def http_get(url: str, timeout: int = 45) -> str:
-    # FRED's CDN stalls Python's TLS fingerprint from GitHub-hosted runners
-    # (the read times out); curl's HTTP/2 request goes through.
-    curl = shutil.which("curl")
-    if curl:
-        cmd = [curl, "--silent", "--show-error", "--fail", "--location", "--http1.1",
-               "--connect-timeout", str(min(10, timeout)),
-               "--max-time", str(timeout), "--user-agent", UA, url]
-        proc = subprocess.run(cmd, capture_output=True, timeout=timeout + 5)
-        if proc.returncode != 0:
-            err = proc.stderr.decode("utf-8", "replace").strip()
-            raise RuntimeError(f"curl exit {proc.returncode}: {err}")
-        return proc.stdout.decode("utf-8", "replace")
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/csv,*/*"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "replace")
-
-
 def fetch(sid: str, retries: int = 3) -> list:
     url = BASE.format(sid=sid)
     last = None
     for attempt in range(retries):
         try:
-            text = http_get(url)
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                text = r.read().decode("utf-8", "replace")
             if text.lstrip().startswith("<"):
                 raise ValueError("HTML returned instead of CSV")
             rows = list(csv.reader(io.StringIO(text)))
@@ -115,7 +97,8 @@ def fetch(sid: str, retries: int = 3) -> list:
             return out
         except Exception as exc:  # noqa: BLE001
             last = exc
-            time.sleep(1.5 * (attempt + 1))
+            if attempt < retries - 1:
+                time.sleep(5 * (2 ** attempt))
     raise RuntimeError(f"{sid}: {last}")
 
 
