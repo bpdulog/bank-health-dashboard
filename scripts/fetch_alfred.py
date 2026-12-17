@@ -18,6 +18,8 @@ import calendar
 import csv
 import io
 import json
+import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -48,14 +50,30 @@ def month_ends(start: str, end: date, step: int = 1) -> list:
     return out
 
 
+def http_get(url: str, timeout: int = 30) -> str:
+    # FRED's CDN stalls Python's TLS fingerprint from GitHub-hosted runners
+    # (the read times out); curl's HTTP/2 request goes through.
+    curl = shutil.which("curl")
+    if curl:
+        cmd = [curl, "--silent", "--show-error", "--fail", "--location",
+               "--connect-timeout", str(min(10, timeout)),
+               "--max-time", str(timeout), "--user-agent", UA, url]
+        proc = subprocess.run(cmd, capture_output=True, timeout=timeout + 5)
+        if proc.returncode != 0:
+            err = proc.stderr.decode("utf-8", "replace").strip()
+            raise RuntimeError(f"curl exit {proc.returncode}: {err}")
+        return proc.stdout.decode("utf-8", "replace")
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/csv,*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
 def vintage_value(sid: str, vintage: str, retries: int = 3):
     """Latest observation this series had published as of `vintage`."""
     url = BASE.format(sid=sid, v=vintage)
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                text = r.read().decode("utf-8", "replace")
+            text = http_get(url)
             if text.lstrip().startswith("<"):
                 return None
             best = None
